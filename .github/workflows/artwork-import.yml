@@ -1,0 +1,36 @@
+name: Import approved artwork
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install google-auth requests pillow
+      - name: Download registered artwork
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          python - <<'PY'
+          import os,json,pathlib
+          from google.oauth2.service_account import Credentials
+          from google.auth.transport.requests import AuthorizedSession
+          from PIL import Image
+          source=json.loads(pathlib.Path('catalog/nara-onboarding.json').read_text())['artworkSource']
+          creds=Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_SERVICE_ACCOUNT_JSON']),scopes=['https://www.googleapis.com/auth/drive.readonly'])
+          session=AuthorizedSession(creds)
+          response=session.get('https://www.googleapis.com/drive/v3/files/'+source['driveFileId'],params={'alt':'media'},timeout=60)
+          response.raise_for_status()
+          dest=pathlib.Path('artwork-preview/nara-debut.png')
+          dest.parent.mkdir(exist_ok=True)
+          dest.write_bytes(response.content)
+          with Image.open(dest) as image:
+              assert image.format=='PNG' and image.width==image.height
+              image.verify()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: approved-artwork-preview
+          path: artwork-preview/
