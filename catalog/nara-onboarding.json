@@ -1,0 +1,16 @@
+{
+  "id": "nara/debut",
+  "artist": "NARA",
+  "titles": [
+    "คืนนี้ไม่ต้องนอน",
+    "Tonight No Need Sleep"
+  ],
+  "isrc": "QTA882662406",
+  "distribution": {
+    "provider": "DistroKid",
+    "excluded": [],
+    "appleMusic": "owner confirmed available"
+  },
+  "approved": {},
+  "status": "pending artwork and direct links"
+}
