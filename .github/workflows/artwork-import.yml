@@ -36,8 +36,16 @@ jobs:
           dest.parent.mkdir(exist_ok=True)
           dest.write_bytes(response.content)
           with Image.open(dest) as image:
-              assert image.format=='PNG' and image.width==image.height
+              print(f'Downloaded artwork: {image.format}, {image.width} x {image.height}')
+              if image.width != image.height:
+                  raise SystemExit('Artwork is not square; review dimensions before publishing')
               image.verify()
+          with Image.open(dest) as image:
+              converted=image.convert('RGBA' if 'A' in image.getbands() else 'RGB')
+              converted.save(dest,format='PNG')
+          with Image.open(dest) as image:
+              image.verify()
+          print('Validated square PNG artwork')
           PY
       - uses: actions/upload-artifact@v4
         with:
