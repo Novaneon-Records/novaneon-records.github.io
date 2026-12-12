@@ -33,7 +33,7 @@ def lookup(release):
                         report['candidates'].append({'platform':'Apple Music','url':url,'artist':item['artistName'],'title':item['trackName'],'country':country,'match':'artist_title_only','status':'review_required'})
                 except Exception as e:
                     report['errors'].append({'provider':'Apple Music','country':country,'error':str(e)})
-    if 'spotify' not in report['excluded'] and 'spotify' not in release['approved']:
+    if os.getenv('ENABLE_SPOTIFY_DISCOVERY')=='true' and 'spotify' not in report['excluded'] and 'spotify' not in release['approved']:
         cid=os.getenv('SPOTIFY_CLIENT_ID')
         secret=os.getenv('SPOTIFY_CLIENT_SECRET')
         if not cid or not secret:
