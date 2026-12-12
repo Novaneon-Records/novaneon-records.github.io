@@ -17,9 +17,30 @@ def lookup(release):
             report['errors'].append('Deezer response did not establish exact ISRC and valid link')
     except Exception as e:
         report['errors'].append({'provider':'Deezer','error':str(e)})
+    if 'appleMusic' not in report['excluded']:
+        seen=set()
+        for country in ('TH','SG','US'):
+            for title in release['titles']:
+                try:
+                    query=urllib.parse.urlencode({'term':release['artist']+' '+title,'country':country,'entity':'song','limit':25})
+                    with urllib.request.urlopen('https://itunes.apple.com/search?'+query,timeout=15) as response:
+                        items=json.load(response).get('results',[])
+                    for item in items:
+                        url=item.get('trackViewUrl','')
+                        if item.get('artistName','').casefold()!=release['artist'].casefold() or item.get('trackName','').casefold() not in {t.casefold() for t in release['titles']}: continue
+                        if urllib.parse.urlparse(url).hostname not in ('music.apple.com','itunes.apple.com') or url in seen: continue
+                        seen.add(url)
+                        report['candidates'].append({'platform':'Apple Music','url':url,'artist':item['artistName'],'title':item['trackName'],'country':country,'match':'artist_title_only','status':'review_required'})
+                except Exception as e:
+                    report['errors'].append({'provider':'Apple Music','country':country,'error':str(e)})
     return report
 if __name__=='__main__':
     catalog=json.loads(pathlib.Path('catalog/releases.json').read_text())
-    reports=[lookup(r) for r in catalog['releases']]
+    pending=pathlib.Path('catalog/nara-onboarding.json')
+    releases=catalog['releases']
+    if pending.exists():
+        item=json.loads(pending.read_text())
+        if not any(r['id']==item['id'] for r in releases): releases.append(item)
+    reports=[lookup(r) for r in releases]
     pathlib.Path('discovery-report.json').write_text(json.dumps(reports,ensure_ascii=False,indent=2))
     print(json.dumps(reports,ensure_ascii=False,indent=2))
