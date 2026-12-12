@@ -11,7 +11,8 @@
       "approved": {
         "spotify": "https://open.spotify.com/album/2zRAfc21Pd0g6GheCwaX5E",
         "youtubeMusic": "https://music.youtube.com/watch?v=uLe5gqfOxLc",
-        "officialMV": "https://youtu.be/UuOwZ7YZQIs"
+        "officialMV": "https://youtu.be/UuOwZ7YZQIs",
+        "deezer": "https://www.deezer.com/track/4415263531"
       },
       "isrc": "QTAF52688063",
       "distribution": {
@@ -22,6 +23,12 @@
           "itunes"
         ],
         "reason": "Distributor reports Chinese content not currently accepted by Apple Music/iTunes"
+      },
+      "verification": {
+        "deezer": {
+          "method": "Exact ISRC discovery and owner playback confirmation",
+          "date": "2026-12-12"
+        }
       }
     }
   ]
