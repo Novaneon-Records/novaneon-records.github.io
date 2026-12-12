@@ -20,7 +20,9 @@ def render(release, template):
     values['LINKS']=''.join(links)
     values['LANG']='th' if release['artist']=='NARA' else 'zh-Hant'
     values['THEME']='nara' if release['artist']=='NARA' else 'yiva'
-    values['ART']=html.escape('../../'+art,quote=True)
+    import base64, mimetypes
+    values['ART']=BASE+art
+    values['DISPLAYART']='data:'+mimetypes.guess_type(art)[0]+';base64,'+base64.b64encode((ROOT/art).read_bytes()).decode('ascii')
     return re.sub(r'@@([A-Z]+)@@',lambda m:values[m.group(1)],template)
 if __name__=='__main__':
     catalog=json.loads((ROOT/'catalog/releases.json').read_text())
