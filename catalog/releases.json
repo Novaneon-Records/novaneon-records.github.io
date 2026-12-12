@@ -12,6 +12,16 @@
         "spotify": "https://open.spotify.com/album/2zRAfc21Pd0g6GheCwaX5E",
         "youtubeMusic": "https://music.youtube.com/watch?v=uLe5gqfOxLc",
         "officialMV": "https://youtu.be/UuOwZ7YZQIs"
+      },
+      "isrc": "QTAF52688063",
+      "distribution": {
+        "provider": "DistroKid",
+        "reportedStoreCount": 24,
+        "excluded": [
+          "appleMusic",
+          "itunes"
+        ],
+        "reason": "Distributor reports Chinese content not currently accepted by Apple Music/iTunes"
       }
     }
   ]
