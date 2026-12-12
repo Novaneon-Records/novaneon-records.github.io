@@ -1,4 +1,4 @@
-import json, urllib.request, urllib.parse, pathlib, re
+import os, base64, json, urllib.request, urllib.parse, pathlib, re
 def lookup(release):
     report={'release':release['id'],'approved':release['approved'],'candidates':[],'errors':[],'excluded':release.get('distribution',{}).get('excluded',[])}
     isrc=release.get('isrc','')
@@ -33,6 +33,27 @@ def lookup(release):
                         report['candidates'].append({'platform':'Apple Music','url':url,'artist':item['artistName'],'title':item['trackName'],'country':country,'match':'artist_title_only','status':'review_required'})
                 except Exception as e:
                     report['errors'].append({'provider':'Apple Music','country':country,'error':str(e)})
+    if 'spotify' not in report['excluded'] and 'spotify' not in release['approved']:
+        cid=os.getenv('SPOTIFY_CLIENT_ID')
+        secret=os.getenv('SPOTIFY_CLIENT_SECRET')
+        if not cid or not secret:
+            report.setdefault('skipped',[]).append({'provider':'Spotify','reason':'Credentials not configured'})
+        else:
+            try:
+                auth=base64.b64encode((cid+':'+secret).encode()).decode()
+                req=urllib.request.Request('https://accounts.spotify.com/api/token',data=b'grant_type=client_credentials',headers={'Authorization':'Basic '+auth,'Content-Type':'application/x-www-form-urlencoded'})
+                with urllib.request.urlopen(req,timeout=20) as response:
+                    token=json.load(response)['access_token']
+                query=urllib.parse.urlencode({'q':'isrc:'+isrc,'type':'track','market':'SG','limit':10})
+                req=urllib.request.Request('https://api.spotify.com/v1/search?'+query,headers={'Authorization':'Bearer '+token})
+                with urllib.request.urlopen(req,timeout=20) as response:
+                    tracks=json.load(response).get('tracks',{}).get('items',[])
+                for item in tracks:
+                    url=item.get('external_urls',{}).get('spotify','')
+                    if item.get('external_ids',{}).get('isrc','').upper()==isrc and urllib.parse.urlparse(url).hostname=='open.spotify.com':
+                        report['candidates'].append({'platform':'Spotify','url':url,'isrc':isrc,'title':item.get('name'),'status':'review_required'})
+            except Exception as e:
+                report['errors'].append({'provider':'Spotify','error':type(e).__name__,'http_status':getattr(e,'code',None)})
     return report
 if __name__=='__main__':
     catalog=json.loads(pathlib.Path('catalog/releases.json').read_text())
