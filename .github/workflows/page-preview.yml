@@ -1,0 +1,15 @@
+name: Smart link page preview
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/generate_pages.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smart-link-preview
+          path: page-preview/
