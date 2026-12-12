@@ -13,7 +13,8 @@
   },
   "approved": {
     "deezer": "https://www.deezer.com/track/4380764581",
-    "appleMusic": "https://music.apple.com/sg/album/%E0%B8%84-%E0%B8%99%E0%B8%99-%E0%B9%84%E0%B8%A1-%E0%B8%95-%E0%B8%AD%E0%B8%87%E0%B8%99%E0%B8%AD%E0%B8%99/6828725928?i=6828725929&uo=4"
+    "appleMusic": "https://music.apple.com/sg/album/%E0%B8%84-%E0%B8%99%E0%B8%99-%E0%B9%84%E0%B8%A1-%E0%B8%95-%E0%B8%AD%E0%B8%87%E0%B8%99%E0%B8%AD%E0%B8%99/6828725928?i=6828725929&uo=4",
+    "spotify": "https://open.spotify.com/track/4MobzRu4COQMg7LJJHfvYf"
   },
   "status": "verified links; pending artwork publication and page preview",
   "artworkSource": {
@@ -33,6 +34,10 @@
     },
     "appleMusic": {
       "method": "Artist/title match and owner playback confirmation for SG and US",
+      "date": "2026-12-12"
+    },
+    "spotify": {
+      "method": "Owner supplied direct track link",
       "date": "2026-12-12"
     }
   },
