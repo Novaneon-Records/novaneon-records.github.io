@@ -11,7 +11,7 @@ jobs:
       - run: pip install google-auth requests pillow
       - name: Download registered artwork
         env:
-          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.NOVANEON_DRIVE_SERVICE_ACCOUNT_JSON }}
+          NOVANEON_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.NOVANEON_DRIVE_SERVICE_ACCOUNT_JSON }}
         run: |
           python - <<'PY'
           import os,json,pathlib
@@ -19,7 +19,16 @@ jobs:
           from google.auth.transport.requests import AuthorizedSession
           from PIL import Image
           source=json.loads(pathlib.Path('catalog/nara-onboarding.json').read_text())['artworkSource']
-          creds=Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_SERVICE_ACCOUNT_JSON']),scopes=['https://www.googleapis.com/auth/drive.readonly'])
+          raw=os.environ.get('NOVANEON_DRIVE_SERVICE_ACCOUNT_JSON','').strip()
+          if not raw:
+              raise SystemExit('Repository secret NOVANEON_DRIVE_SERVICE_ACCOUNT_JSON is empty or unavailable')
+          try:
+              info=json.loads(raw)
+          except json.JSONDecodeError:
+              raise SystemExit('Repository secret must contain raw service account JSON, not a filename, encoded string or shell assignment')
+          if not isinstance(info,dict) or info.get('type')!='service_account' or not all(info.get(k) for k in ('client_email','private_key','token_uri')):
+              raise SystemExit('Secret is not a complete service account JSON object')
+          creds=Credentials.from_service_account_info(info,scopes=['https://www.googleapis.com/auth/drive.readonly'])
           session=AuthorizedSession(creds)
           response=session.get('https://www.googleapis.com/drive/v3/files/'+source['driveFileId'],params={'alt':'media'},timeout=60)
           response.raise_for_status()
