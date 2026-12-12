@@ -1,7 +1,7 @@
 import json, pathlib, html, re
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-LABELS={'spotify':'Spotify','youtubeMusic':'YouTube Music','deezer':'Deezer','amazonMusic':'Amazon Music','tidal':'Tidal','officialMV':'Official Music Video'}
-HOSTS={'spotify':['open.spotify.com'],'youtubeMusic':['music.youtube.com'],'deezer':['www.deezer.com','deezer.com'],'amazonMusic':['music.amazon.com','music.amazon.sg'],'tidal':['tidal.com','listen.tidal.com'],'officialMV':['youtu.be','www.youtube.com']}
+LABELS={'spotify':'Spotify','youtubeMusic':'YouTube Music','appleMusic':'Apple Music','deezer':'Deezer','amazonMusic':'Amazon Music','tidal':'Tidal','officialMV':'Official Music Video'}
+HOSTS={'spotify':['open.spotify.com'],'youtubeMusic':['music.youtube.com'],'appleMusic':['music.apple.com'],'deezer':['www.deezer.com','deezer.com'],'amazonMusic':['music.amazon.com','music.amazon.sg'],'tidal':['tidal.com','listen.tidal.com'],'officialMV':['youtu.be','www.youtube.com']}
 from urllib.parse import urlparse
 BASE='https://jameskhoosw.github.io/novaneon-music/'
 def render(release, template):
@@ -18,10 +18,17 @@ def render(release, template):
     values={'TITLE':release['artist']+' — '+release['displayTitle']+' | Novaneon Records','DESC':'Listen to '+release['artist']+' — '+release['displayTitle']+' on Novaneon Records.','ART':BASE+art,'ARTIST':release['artist'],'PRIMARY':release['displayTitle'],'SECONDARY':release.get('subtitle','')}
     values={k:html.escape(v,quote=True) for k,v in values.items()}
     values['LINKS']=''.join(links)
+    values['LANG']='th' if release['artist']=='NARA' else 'zh-Hant'
+    values['THEME']='nara' if release['artist']=='NARA' else 'yiva'
+    values['ART']=html.escape('../../'+art,quote=True)
     return re.sub(r'@@([A-Z]+)@@',lambda m:values[m.group(1)],template)
 if __name__=='__main__':
     catalog=json.loads((ROOT/'catalog/releases.json').read_text())
     template=(ROOT/'templates/release.html').read_text(encoding='utf-8')
+    pending=ROOT/'catalog/nara-onboarding.json'
+    if pending.exists():
+        item=json.loads(pending.read_text())
+        if (ROOT/item['artwork']).is_file() and not any(r['id']==item['id'] for r in catalog['releases']): catalog['releases'].append(item)
     seen=set()
     for release in catalog['releases']:
         slug=release['id']
@@ -30,4 +37,8 @@ if __name__=='__main__':
         dest=ROOT/'page-preview'/slug/'index.html'
         dest.parent.mkdir(parents=True,exist_ok=True)
         dest.write_text(render(release,template),encoding='utf-8')
+        import shutil
+        asset=ROOT/'page-preview'/release['artwork']
+        asset.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(ROOT/release['artwork'],asset)
         print(dest)
