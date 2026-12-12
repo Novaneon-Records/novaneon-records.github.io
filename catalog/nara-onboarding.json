@@ -11,11 +11,32 @@
     "excluded": [],
     "appleMusic": "owner confirmed available"
   },
-  "approved": {},
-  "status": "pending artwork and direct links",
+  "approved": {
+    "deezer": "https://www.deezer.com/track/4380764581",
+    "appleMusic": "https://music.apple.com/sg/album/%E0%B8%84-%E0%B8%99%E0%B8%99-%E0%B9%84%E0%B8%A1-%E0%B8%95-%E0%B8%AD%E0%B8%87%E0%B8%99%E0%B8%AD%E0%B8%99/6828725928?i=6828725929&uo=4"
+  },
+  "status": "verified links; pending artwork publication and page preview",
   "artworkSource": {
     "driveFileId": "1zFpUjUlJb7bB3MxedykAi5voc_dFW_nd",
     "folderId": "1qtlMVMjXBZl-NcTP5AFXK--6F-4sxqlC",
     "destination": "assets/nara-debut.png"
-  }
+  },
+  "regionalAlternatives": {
+    "appleMusic": {
+      "US": "https://music.apple.com/us/album/%E0%B8%84-%E0%B8%99%E0%B8%99-%E0%B9%84%E0%B8%A1-%E0%B8%95-%E0%B8%AD%E0%B8%87%E0%B8%99%E0%B8%AD%E0%B8%99/6828725928?i=6828725929&uo=4"
+    }
+  },
+  "verification": {
+    "deezer": {
+      "method": "Exact ISRC and owner playback confirmation",
+      "date": "2026-12-12"
+    },
+    "appleMusic": {
+      "method": "Artist/title match and owner playback confirmation for SG and US",
+      "date": "2026-12-12"
+    }
+  },
+  "displayTitle": "คืนนี้ไม่ต้องนอน",
+  "subtitle": "Tonight No Need Sleep",
+  "artwork": "assets/nara-debut.png"
 }
