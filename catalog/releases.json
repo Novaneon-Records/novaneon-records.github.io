@@ -1,0 +1,18 @@
+{
+  "releases": [
+    {
+      "id": "yiva/debut",
+      "artist": "YIVA",
+      "titles": [
+        "如果那天我没放手",
+        "如果那天我沒放手",
+        "If I Hadn't Let Go That Day"
+      ],
+      "approved": {
+        "spotify": "https://open.spotify.com/album/2zRAfc21Pd0g6GheCwaX5E",
+        "youtubeMusic": "https://music.youtube.com/watch?v=uLe5gqfOxLc",
+        "officialMV": "https://youtu.be/UuOwZ7YZQIs"
+      }
+    }
+  ]
+}
