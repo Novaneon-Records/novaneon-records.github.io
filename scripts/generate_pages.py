@@ -1,6 +1,6 @@
 import json, pathlib, html, re
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-LABELS={'spotify':'Spotify','youtubeMusic':'YouTube Music','appleMusic':'Apple Music','deezer':'Deezer','amazonMusic':'Amazon Music','tidal':'Tidal','officialMV':'Official Music Video'}
+LABELS={'spotify':'Spotify','appleMusic':'Apple Music','youtubeMusic':'YouTube Music','deezer':'Deezer','amazonMusic':'Amazon Music','tidal':'Tidal','officialMV':'Official Music Video'}
 HOSTS={'spotify':['open.spotify.com'],'youtubeMusic':['music.youtube.com'],'appleMusic':['music.apple.com'],'deezer':['www.deezer.com','deezer.com'],'amazonMusic':['music.amazon.com','music.amazon.sg'],'tidal':['tidal.com','listen.tidal.com'],'officialMV':['youtu.be','www.youtube.com']}
 from urllib.parse import urlparse
 BASE='https://jameskhoosw.github.io/novaneon-music/'
@@ -44,3 +44,14 @@ if __name__=='__main__':
         asset.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(ROOT/release['artwork'],asset)
         print(dest)
+
+    cards=[]
+    for release in catalog['releases']:
+        esc=lambda s:html.escape(s,quote=True)
+        art=release['artwork']
+        import base64,mimetypes
+        src='data:'+mimetypes.guess_type(art)[0]+';base64,'+base64.b64encode((ROOT/art).read_bytes()).decode('ascii')
+        theme='nara' if release['artist']=='NARA' else 'yiva'
+        cards.append(f'<a class="release {theme}" href="{esc(release["id"])}/"><img src="{src}" alt="{esc(release["artist"])} official cover"><div class="details"><strong>{esc(release["artist"])}</strong><h2>{esc(release["displayTitle"])}</h2><p>{esc(release.get("subtitle",""))}</p><span>Explore release →</span></div></a>')
+    home=(ROOT/'templates/home.html').read_text(encoding='utf-8')
+    (ROOT/'page-preview/index.html').write_text(home.replace('@@CARDS@@',''.join(cards)),encoding='utf-8')
