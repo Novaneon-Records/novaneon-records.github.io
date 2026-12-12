@@ -12,5 +12,10 @@
     "appleMusic": "owner confirmed available"
   },
   "approved": {},
-  "status": "pending artwork and direct links"
+  "status": "pending artwork and direct links",
+  "artworkSource": {
+    "driveFileId": "1zFpUjUlJb7bB3MxedykAi5voc_dFW_nd",
+    "folderId": "1qtlMVMjXBZl-NcTP5AFXK--6F-4sxqlC",
+    "destination": "assets/nara-debut.png"
+  }
 }
