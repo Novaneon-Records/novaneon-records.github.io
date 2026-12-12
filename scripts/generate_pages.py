@@ -3,22 +3,31 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 LABELS={'spotify':'Spotify','youtubeMusic':'YouTube Music','deezer':'Deezer','amazonMusic':'Amazon Music','tidal':'Tidal','officialMV':'Official Music Video'}
 HOSTS={'spotify':['open.spotify.com'],'youtubeMusic':['music.youtube.com'],'deezer':['www.deezer.com','deezer.com'],'amazonMusic':['music.amazon.com','music.amazon.sg'],'tidal':['tidal.com','listen.tidal.com'],'officialMV':['youtu.be','www.youtube.com']}
 from urllib.parse import urlparse
+BASE='https://jameskhoosw.github.io/novaneon-music/'
 def render(release, template):
     links=[]
-    for key,url in release['approved'].items():
-        if key not in LABELS or urlparse(url).scheme!='https' or urlparse(url).hostname not in HOSTS[key]:
-            raise ValueError('Unapproved platform or URL: '+key)
+    if not release['approved']: raise ValueError('No approved links')
+    for key in LABELS:
+        if key not in release['approved']: continue
+        url=release['approved'][key]
+        if urlparse(url).scheme!='https' or urlparse(url).hostname not in HOSTS[key]: raise ValueError('Invalid URL: '+key)
         links.append('<a class="link" href="'+html.escape(url,quote=True)+'">'+LABELS[key]+' <span>'+('Watch' if key=='officialMV' else 'Listen')+' →</span></a>')
-    result,n=re.subn(r'(?:<a class="link" href="https://[^"]+">.*?</a>)+',lambda _:''.join(links),template,count=1)
-    if n!=1: raise ValueError('Missing link region')
-    return result
+    if set(release['approved'])-set(LABELS): raise ValueError('Unknown platform')
+    art=release['artwork']
+    if not re.fullmatch(r'[A-Za-z0-9_/-]+\.(png|jpg|jpeg|webp)',art) or not (ROOT/art).is_file(): raise ValueError('Missing or invalid artwork')
+    values={'TITLE':release['artist']+' — '+release['displayTitle']+' | Novaneon Records','DESC':'Listen to '+release['artist']+' — '+release['displayTitle']+' on Novaneon Records.','ART':BASE+art,'ARTIST':release['artist'],'PRIMARY':release['displayTitle'],'SECONDARY':release.get('subtitle','')}
+    values={k:html.escape(v,quote=True) for k,v in values.items()}
+    values['LINKS']=''.join(links)
+    return re.sub(r'@@([A-Z]+)@@',lambda m:values[m.group(1)],template)
 if __name__=='__main__':
     catalog=json.loads((ROOT/'catalog/releases.json').read_text())
-    out=ROOT/'page-preview'
+    template=(ROOT/'templates/release.html').read_text(encoding='utf-8')
+    seen=set()
     for release in catalog['releases']:
-        if release['id']!='yiva/debut': raise ValueError('Pilot supports YIVA only; add dedicated template first')
-        page=ROOT/release['id']/'index.html'
-        dest=out/release['id']/'index.html'
+        slug=release['id']
+        if not re.fullmatch(r'[a-z0-9-]+/[a-z0-9-]+',slug) or slug in seen: raise ValueError('Invalid or duplicate release ID')
+        seen.add(slug)
+        dest=ROOT/'page-preview'/slug/'index.html'
         dest.parent.mkdir(parents=True,exist_ok=True)
-        dest.write_text(render(release,page.read_text()),encoding='utf-8')
+        dest.write_text(render(release,template),encoding='utf-8')
         print(dest)
