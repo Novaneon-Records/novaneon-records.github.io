@@ -1,0 +1,94 @@
+name: Music Hub production
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        options: [publish, rollback]
+        required: true
+      confirmation:
+        description: Type APPROVE PRODUCTION or APPROVE ROLLBACK
+        required: true
+        type: string
+      approved_sha:
+        description: Exact reviewed main commit SHA (publish) or production commit SHA (rollback)
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: music-hub-production
+  cancel-in-progress: false
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Promote or revert
+        env:
+          ACTION: ${{ inputs.action }}
+          CONFIRM: ${{ inputs.confirmation }}
+          APPROVED_SHA: ${{ inputs.approved_sha }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [[ "$APPROVED_SHA" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$ACTION" == rollback ]]; then
+            [[ "$CONFIRM" == "APPROVE ROLLBACK" ]]
+            git merge-base --is-ancestor "$APPROVED_SHA" HEAD
+            [[ "$(git log -1 --format=%s "$APPROVED_SHA")" == "Publish Music Hub V2" ]]
+            git revert --no-edit "$APPROVED_SHA"
+          else
+            [[ "$CONFIRM" == "APPROVE PRODUCTION" ]]
+            [[ "$(git rev-parse HEAD)" == "$APPROVED_SHA" ]]
+            python3 - <<'PY'
+          import json, re, html, base64, mimetypes
+          from pathlib import Path
+          from html.parser import HTMLParser
+          root=Path('.')
+          catalog=Path('catalog/releases.json')
+          data=json.loads(catalog.read_text())
+          nara=json.loads(Path('catalog/nara-onboarding.json').read_text())
+          nara['status']='published'
+          nara['ownerQA']='All seven staging QA checks and five destinations confirmed by owner'
+          data['releases']=[r for r in data['releases'] if r['id']!=nara['id']]+[nara]
+          assert {r['id'] for r in data['releases']}=={'yiva/debut','nara/debut'}
+          class Links(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.links=[]
+              def handle_starttag(self,tag,attrs):
+                  if tag=='a':
+                      self.links.extend(v for k,v in attrs if k=='href')
+          for name in ['index.html','yiva/debut/index.html','nara/debut/index.html']:
+              s=(Path('staging')/name).read_text()
+              assert '@@' not in s
+              s=s.replace('<meta name="robots" content="noindex,nofollow">','')
+              parser=Links()
+              parser.feed(s)
+              if name=='index.html':
+                  assert set(parser.links)=={'yiva/debut/','nara/debut/'}
+              else:
+                  release=next(r for r in data['releases'] if name==r['id']+'/index.html')
+                  assert set(parser.links)==set(release['approved'].values())|{'../../'}
+              for r in data['releases']:
+                  art=r['artwork']
+                  raw=Path(art).read_bytes()
+                  embedded='data:'+mimetypes.guess_type(art)[0]+';base64,'+base64.b64encode(raw).decode('ascii')
+                  if embedded in s:
+                      s=s.replace(embedded,'https://jameskhoosw.github.io/novaneon-music/'+art)
+              assert 'data:image/' not in s
+              dest=Path(name)
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              dest.write_text(s)
+          catalog.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+          PY
+            git add index.html yiva/debut/index.html nara/debut/index.html catalog/releases.json
+            git commit -m "Publish Music Hub V2"
+          fi
+          git push origin HEAD:main
+          echo "Result commit: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
