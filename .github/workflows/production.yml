@@ -80,7 +80,8 @@ jobs:
                   raw=Path(art).read_bytes()
                   embedded='data:'+mimetypes.guess_type(art)[0]+';base64,'+base64.b64encode(raw).decode('ascii')
                   if embedded in s:
-                      s=s.replace(embedded,'https://jameskhoosw.github.io/novaneon-music/'+art)
+                      s=s.replace(embedded,('../../' if name!='index.html' else '')+art)
+              s=s.replace('https://jameskhoosw.github.io/novaneon-music/','https://novaneon-records.github.io/')
               assert 'data:image/' not in s
               dest=Path(name)
               dest.parent.mkdir(parents=True,exist_ok=True)
@@ -89,6 +90,10 @@ jobs:
           PY
             git add index.html yiva/debut/index.html nara/debut/index.html catalog/releases.json
             git commit -m "Publish Music Hub V2"
+          fi
+          if grep -Fq 'https://jameskhoosw.github.io/novaneon-music/' index.html yiva/debut/index.html nara/debut/index.html; then
+            echo 'Refusing to deploy legacy Music Hub URLs' >&2
+            exit 1
           fi
           git push origin HEAD:main
           echo "Result commit: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
