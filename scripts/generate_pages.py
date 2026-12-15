@@ -3,7 +3,7 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 LABELS={'spotify':'Spotify','appleMusic':'Apple Music','youtubeMusic':'YouTube Music','deezer':'Deezer','amazonMusic':'Amazon Music','tidal':'Tidal','officialMV':'Official Music Video'}
 HOSTS={'spotify':['open.spotify.com'],'youtubeMusic':['music.youtube.com'],'appleMusic':['music.apple.com'],'deezer':['www.deezer.com','deezer.com'],'amazonMusic':['music.amazon.com','music.amazon.sg'],'tidal':['tidal.com','listen.tidal.com'],'officialMV':['youtu.be','www.youtube.com']}
 from urllib.parse import urlparse
-BASE='https://jameskhoosw.github.io/novaneon-music/'
+BASE='https://novaneon-records.github.io/'
 def render(release, template):
     links=[]
     if not release['approved']: raise ValueError('No approved links')
