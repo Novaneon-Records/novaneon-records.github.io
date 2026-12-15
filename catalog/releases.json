@@ -33,6 +33,64 @@
       "displayTitle": "如果那天我沒放手",
       "subtitle": "If I Hadn't Let Go That Day",
       "artwork": "file_000000007cf88207a9935a6f3520f592.png"
+    },
+    {
+      "id": "nara/debut",
+      "artist": "NARA",
+      "titles": [
+        "คืนนี้ไม่ต้องนอน",
+        "Tonight No Need Sleep"
+      ],
+      "isrc": "QTA882662406",
+      "distribution": {
+        "provider": "DistroKid",
+        "excluded": [],
+        "appleMusic": "owner confirmed available"
+      },
+      "approved": {
+        "deezer": "https://www.deezer.com/track/4380764581",
+        "appleMusic": "https://music.apple.com/sg/album/%E0%B8%84-%E0%B8%99%E0%B8%99-%E0%B9%84%E0%B8%A1-%E0%B8%95-%E0%B8%AD%E0%B8%87%E0%B8%99%E0%B8%AD%E0%B8%99/6828725928?i=6828725929&uo=4",
+        "spotify": "https://open.spotify.com/track/4MobzRu4COQMg7LJJHfvYf",
+        "youtubeMusic": "https://music.youtube.com/watch?v=gIGHrd1t6s0",
+        "officialMV": "https://youtu.be/Zf5hJueBE9Y"
+      },
+      "status": "published",
+      "artworkSource": {
+        "driveFileId": "1zFpUjUlJb7bB3MxedykAi5voc_dFW_nd",
+        "folderId": "1qtlMVMjXBZl-NcTP5AFXK--6F-4sxqlC",
+        "destination": "assets/nara-debut.png"
+      },
+      "regionalAlternatives": {
+        "appleMusic": {
+          "US": "https://music.apple.com/us/album/%E0%B8%84-%E0%B8%99%E0%B8%99-%E0%B9%84%E0%B8%A1-%E0%B8%95-%E0%B8%AD%E0%B8%87%E0%B8%99%E0%B8%AD%E0%B8%99/6828725928?i=6828725929&uo=4"
+        }
+      },
+      "verification": {
+        "deezer": {
+          "method": "Exact ISRC and owner playback confirmation",
+          "date": "2026-12-12"
+        },
+        "appleMusic": {
+          "method": "Artist/title match and owner playback confirmation for SG and US",
+          "date": "2026-12-12"
+        },
+        "spotify": {
+          "method": "Owner supplied direct track link",
+          "date": "2026-12-12"
+        },
+        "youtubeMusic": {
+          "method": "Owner supplied direct track link",
+          "date": "2026-12-12"
+        },
+        "officialMV": {
+          "method": "Owner supplied official music video link",
+          "date": "2026-12-12"
+        }
+      },
+      "displayTitle": "คืนนี้ไม่ต้องนอน",
+      "subtitle": "Tonight No Need Sleep",
+      "artwork": "assets/nara-debut.png",
+      "ownerQA": "All seven staging QA checks and five destinations confirmed by owner"
     }
   ]
 }
