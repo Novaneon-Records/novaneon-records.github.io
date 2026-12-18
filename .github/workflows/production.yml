@@ -89,7 +89,11 @@ jobs:
           catalog.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
           PY
             git add index.html yiva/debut/index.html nara/debut/index.html catalog/releases.json
-            git commit -m "Publish Music Hub V2"
+            if git diff --cached --quiet; then
+              echo "Production is already up to date."
+            else
+              git commit -m "Publish Music Hub V2"
+            fi
           fi
           if grep -Fq 'https://jameskhoosw.github.io/novaneon-music/' index.html yiva/debut/index.html nara/debut/index.html; then
             echo 'Refusing to deploy legacy Music Hub URLs' >&2
